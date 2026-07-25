@@ -1,0 +1,1879 @@
+{
+  "info": {
+    "name": "Aqua Bits API",
+    "_postman_id": "aqua-bits-api-collection",
+    "description": "Complete Postman collection for the Aqua Bits backend REST API (v1). Base URL: {{baseUrl}}",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string",
+      "description": "Base URL for the Aqua Bits API"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "JWT access token obtained after login"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Verifies the API is up and running."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Doe\",\n  \"username\": \"johndoe\",\n  \"email\": \"johndoe@example.com\",\n  \"phone\": \"+11234567890\",\n  \"password\": \"Password@123!\",\n  \"confirmPassword\": \"Password@123!\",\n  \"country\": \"United States\",\n  \"state\": \"California\",\n  \"district\": \"Los Angeles\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user account."
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"johndoe@example.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password. Automatically saves accessToken to collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"]
+            },
+            "description": "Refresh the access token using the refresh token stored in cookie."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout the current session (clears refresh token cookie)."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout All Devices",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout-all"]
+            },
+            "description": "Logout all active sessions for the authenticated user. Requires auth."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Me (Current User)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Get the currently authenticated user's profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password@123\",\n  \"newPassword\": \"NewPassword@456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-password"]
+            },
+            "description": "Change the authenticated user's password."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "List all users. Guest-accessible with optional auth."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by Username",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/:username",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", ":username"],
+              "variable": [
+                { "key": "username", "value": "johndoe", "description": "Username of the user" }
+              ]
+            },
+            "description": "Get a user's public profile by their username."
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Doe Updated\",\n  \"bio\": \"Fish enthusiast\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            },
+            "description": "Update the authenticated user's profile details."
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Avatar",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": "",
+                  "description": "Avatar image file (jpg/png)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me/avatar",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "avatar"]
+            },
+            "description": "Upload and update the authenticated user's avatar."
+          },
+          "response": []
+        },
+        {
+          "name": "Apply for Breeder",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "profileImage", "type": "file", "src": "", "description": "Profile image" },
+                { "key": "bannerImage", "type": "file", "src": "", "description": "Banner image" },
+                { "key": "governmentId", "type": "file", "src": "", "description": "Government-issued ID document" },
+                { "key": "businessName", "value": "My Fish Farm", "type": "text" },
+                { "key": "description", "value": "We breed premium tropical fish.", "type": "text" },
+                { "key": "location", "value": "Manila, Philippines", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/me/upgrade-to-breeder",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "upgrade-to-breeder"]
+            },
+            "description": "Submit an application to upgrade to a Breeder account. Role: USER."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Breeder Application",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/breeder-application",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "breeder-application"]
+            },
+            "description": "Get the authenticated user's breeder application status."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Followed Breeders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me/following",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me", "following"]
+            },
+            "description": "Get the list of breeders followed by the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Follow a Breeder",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/breeders/:breederId/follow",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "breeders", ":breederId", "follow"],
+              "variable": [
+                { "key": "breederId", "value": "BREEDER_ID_HERE", "description": "ID of the breeder to follow" }
+              ]
+            },
+            "description": "Follow a breeder. Role: USER."
+          },
+          "response": []
+        },
+        {
+          "name": "Unfollow a Breeder",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/breeders/:breederId/follow",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "breeders", ":breederId", "follow"],
+              "variable": [
+                { "key": "breederId", "value": "BREEDER_ID_HERE", "description": "ID of the breeder to unfollow" }
+              ]
+            },
+            "description": "Unfollow a breeder. Role: USER."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Breeders",
+      "item": [
+        {
+          "name": "List Breeders",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/breeders?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["breeders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Get a paginated list of all breeders. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Analytics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/breeders/me/analytics",
+              "host": ["{{baseUrl}}"],
+              "path": ["breeders", "me", "analytics"]
+            },
+            "description": "Get analytics for the authenticated breeder's account. Role: BREEDER."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Breeder Profile",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/breeders/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["breeders", ":id"],
+              "variable": [
+                { "key": "id", "value": "BREEDER_ID_HERE", "description": "Breeder's user ID" }
+              ]
+            },
+            "description": "Get a breeder's public profile. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Breeder Contact",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/breeders/:id/contact",
+              "host": ["{{baseUrl}}"],
+              "path": ["breeders", ":id", "contact"],
+              "variable": [
+                { "key": "id", "value": "BREEDER_ID_HERE", "description": "Breeder's user ID" }
+              ]
+            },
+            "description": "Get a breeder's contact details. Requires authentication."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Posts",
+      "item": [
+        {
+          "name": "Get Feed",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/feed?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "feed"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Get the main posts feed. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/mine?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", "mine"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Get the authenticated breeder's own posts. Role: BREEDER."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post by ID",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":id"],
+              "variable": [
+                { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Get a single post by ID. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Post",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "caption", "value": "Check out my new fish!", "type": "text" },
+                { "key": "media", "type": "file", "src": "", "description": "Media file(s) — up to 10 images/videos" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts"]
+            },
+            "description": "Create a new post. Role: BREEDER."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Post",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caption\": \"Updated caption text\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":id"],
+              "variable": [
+                { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Update a post's details. Role: BREEDER (own posts only)."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":id"],
+              "variable": [
+                { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Delete a post. Role: BREEDER (own posts) or SUPER_ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Like Post",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id/like",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":id", "like"],
+              "variable": [
+                { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Like a post. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id/like",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":id", "like"],
+              "variable": [
+                { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Remove a like from a post. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Share Post",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:id/share",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":id", "share"],
+              "variable": [
+                { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Share a post. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Report Post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"inappropriate_content\",\n  \"details\": \"This post contains offensive material.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/:targetId/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":targetId", "report"],
+              "variable": [
+                { "key": "targetId", "value": "POST_ID_HERE", "description": "Post ID to report" }
+              ]
+            },
+            "description": "Report a post. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "List Post Comments",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/posts/:targetId/comments?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":targetId", "comments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ],
+              "variable": [
+                { "key": "targetId", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Get comments for a post. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Post Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Great fish!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/posts/:targetId/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["posts", ":targetId", "comments"],
+              "variable": [
+                { "key": "targetId", "value": "POST_ID_HERE", "description": "Post ID" }
+              ]
+            },
+            "description": "Add a comment to a post. Requires authentication."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Shorts",
+      "item": [
+        {
+          "name": "Get Shorts Feed",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shorts/feed?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", "feed"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Get the shorts video feed. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Short by ID",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":id"],
+              "variable": [
+                { "key": "id", "value": "SHORT_ID_HERE", "description": "Short video ID" }
+              ]
+            },
+            "description": "Get a single short video by ID. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Short",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "video", "type": "file", "src": "", "description": "Short video file (mp4 etc.)" },
+                { "key": "caption", "value": "My new aquarium short!", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shorts",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts"]
+            },
+            "description": "Upload a short video. Role: BREEDER."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Short",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":id"],
+              "variable": [
+                { "key": "id", "value": "SHORT_ID_HERE", "description": "Short video ID" }
+              ]
+            },
+            "description": "Delete a short video. Role: BREEDER (own) or SUPER_ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Like Short",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:id/like",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":id", "like"],
+              "variable": [
+                { "key": "id", "value": "SHORT_ID_HERE", "description": "Short video ID" }
+              ]
+            },
+            "description": "Like a short video. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Short",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:id/like",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":id", "like"],
+              "variable": [
+                { "key": "id", "value": "SHORT_ID_HERE", "description": "Short video ID" }
+              ]
+            },
+            "description": "Remove a like from a short video. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Report Short",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"spam\",\n  \"details\": \"This short is spam.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:targetId/report",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":targetId", "report"],
+              "variable": [
+                { "key": "targetId", "value": "SHORT_ID_HERE", "description": "Short ID to report" }
+              ]
+            },
+            "description": "Report a short video. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "List Short Comments",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:targetId/comments?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":targetId", "comments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ],
+              "variable": [
+                { "key": "targetId", "value": "SHORT_ID_HERE", "description": "Short ID" }
+              ]
+            },
+            "description": "Get comments for a short. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Short Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Amazing short!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/shorts/:targetId/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["shorts", ":targetId", "comments"],
+              "variable": [
+                { "key": "targetId", "value": "SHORT_ID_HERE", "description": "Short ID" }
+              ]
+            },
+            "description": "Add a comment to a short. Requires authentication."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "List Comment Replies",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:commentId/replies?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["comments", ":commentId", "replies"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ],
+              "variable": [
+                { "key": "commentId", "value": "COMMENT_ID_HERE", "description": "Comment ID" }
+              ]
+            },
+            "description": "Get all replies for a comment. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "Reply to Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Thanks for the info!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/comments/:commentId/replies",
+              "host": ["{{baseUrl}}"],
+              "path": ["comments", ":commentId", "replies"],
+              "variable": [
+                { "key": "commentId", "value": "COMMENT_ID_HERE", "description": "Comment ID to reply to" }
+              ]
+            },
+            "description": "Reply to an existing comment. Requires authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/comments/:commentId",
+              "host": ["{{baseUrl}}"],
+              "path": ["comments", ":commentId"],
+              "variable": [
+                { "key": "commentId", "value": "COMMENT_ID_HERE", "description": "Comment ID to delete" }
+              ]
+            },
+            "description": "Delete a comment. Requires authentication (author or admin)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            },
+            "description": "Get all active categories. Guest-accessible."
+          },
+          "response": []
+        },
+        {
+          "name": "List Sub-Categories by Category",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id/sub-categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id", "sub-categories"],
+              "variable": [
+                { "key": "id", "value": "CATEGORY_ID_HERE", "description": "Category ID" }
+              ]
+            },
+            "description": "Get all sub-categories under a given category."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Tropical Fish", "type": "text" },
+                { "key": "description", "value": "All tropical fish species", "type": "text" },
+                { "key": "image", "type": "file", "src": "", "description": "Category image" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            },
+            "description": "Create a new category. Role: SUPER_ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Updated Category Name", "type": "text" },
+                { "key": "image", "type": "file", "src": "", "description": "Updated category image (optional)" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id"],
+              "variable": [
+                { "key": "id", "value": "CATEGORY_ID_HERE", "description": "Category ID" }
+              ]
+            },
+            "description": "Update a category. Role: SUPER_ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Toggle Category",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id/toggle",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id", "toggle"],
+              "variable": [
+                { "key": "id", "value": "CATEGORY_ID_HERE", "description": "Category ID" }
+              ]
+            },
+            "description": "Toggle a category's active status. Role: SUPER_ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id"],
+              "variable": [
+                { "key": "id", "value": "CATEGORY_ID_HERE", "description": "Category ID" }
+              ]
+            },
+            "description": "Delete a category. Role: SUPER_ADMIN."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Sub-Category",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Guppies", "type": "text" },
+                { "key": "description", "value": "Guppy fish varieties", "type": "text" },
+                { "key": "image", "type": "file", "src": "", "description": "Sub-category image" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/categories/:id/sub-categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories", ":id", "sub-categories"],
+              "variable": [
+                { "key": "id", "value": "CATEGORY_ID_HERE", "description": "Parent category ID" }
+              ]
+            },
+            "description": "Create a sub-category under a category. Role: SUPER_ADMIN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sub-Categories",
+      "item": [
+        {
+          "name": "Delete Sub-Category",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sub-categories/:id",
+              "host": ["{{baseUrl}}"],
+              "path": ["sub-categories", ":id"],
+              "variable": [
+                { "key": "id", "value": "SUB_CATEGORY_ID_HERE", "description": "Sub-category ID" }
+              ]
+            },
+            "description": "Delete a sub-category. Role: SUPER_ADMIN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Get My Reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/mine",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "mine"]
+            },
+            "description": "Get all reports submitted by the authenticated user."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Get all notifications for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark All Notifications as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/read-all",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "read-all"]
+            },
+            "description": "Mark all notifications as read for the authenticated user."
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/:id/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", ":id", "read"],
+              "variable": [
+                { "key": "id", "value": "NOTIFICATION_ID_HERE", "description": "Notification ID" }
+              ]
+            },
+            "description": "Mark a specific notification as read."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/search?q=guppy&type=post&page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["search"],
+              "query": [
+                { "key": "q", "value": "guppy", "description": "Search query string" },
+                { "key": "type", "value": "post", "description": "Filter type: post, short, user, breeder" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "description": "Global search across posts, shorts, users, and breeders. Guest-accessible."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get App Settings",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settings",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings"]
+            },
+            "description": "Get public application settings."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Get Dashboard Overview",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/dashboard",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "dashboard"]
+                },
+                "description": "Get admin dashboard overview stats. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "User Management",
+          "item": [
+            {
+              "name": "List All Users",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users?page=1&limit=20",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "users"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                },
+                "description": "Admin: List all users. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Suspend User",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Violation of community guidelines\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/:id/suspend",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "users", ":id", "suspend"],
+                  "variable": [
+                    { "key": "id", "value": "USER_ID_HERE", "description": "User ID" }
+                  ]
+                },
+                "description": "Suspend a user account. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Ban User",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Permanent ban due to repeated violations\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/:id/ban",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "users", ":id", "ban"],
+                  "variable": [
+                    { "key": "id", "value": "USER_ID_HERE", "description": "User ID" }
+                  ]
+                },
+                "description": "Permanently ban a user. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Reactivate User",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/:id/reactivate",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "users", ":id", "reactivate"],
+                  "variable": [
+                    { "key": "id", "value": "USER_ID_HERE", "description": "User ID" }
+                  ]
+                },
+                "description": "Reactivate a suspended user. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete User",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "users", ":id"],
+                  "variable": [
+                    { "key": "id", "value": "USER_ID_HERE", "description": "User ID" }
+                  ]
+                },
+                "description": "Soft-delete a user account. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Restore User",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/users/:id/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "users", ":id", "restore"],
+                  "variable": [
+                    { "key": "id", "value": "USER_ID_HERE", "description": "User ID" }
+                  ]
+                },
+                "description": "Restore a soft-deleted user. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Breeder Management",
+          "item": [
+            {
+              "name": "List Breeder Applications",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/breeder-applications?page=1&limit=20&status=pending",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "breeder-applications"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "status", "value": "pending", "description": "Filter: pending, approved, rejected" }
+                  ]
+                },
+                "description": "List all breeder applications. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Approve Breeder Application",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/breeder-applications/:id/approve",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "breeder-applications", ":id", "approve"],
+                  "variable": [
+                    { "key": "id", "value": "APPLICATION_ID_HERE", "description": "Breeder application ID" }
+                  ]
+                },
+                "description": "Approve a breeder application. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Reject Breeder Application",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rejectionReason\": \"Incomplete documentation provided.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/breeder-applications/:id/reject",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "breeder-applications", ":id", "reject"],
+                  "variable": [
+                    { "key": "id", "value": "APPLICATION_ID_HERE", "description": "Breeder application ID" }
+                  ]
+                },
+                "description": "Reject a breeder application with a reason. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Verify Breeder",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/breeders/:id/verify",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "breeders", ":id", "verify"],
+                  "variable": [
+                    { "key": "id", "value": "BREEDER_ID_HERE", "description": "Breeder ID" }
+                  ]
+                },
+                "description": "Grant verified badge to a breeder. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Unverify Breeder",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/breeders/:id/unverify",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "breeders", ":id", "unverify"],
+                  "variable": [
+                    { "key": "id", "value": "BREEDER_ID_HERE", "description": "Breeder ID" }
+                  ]
+                },
+                "description": "Remove verified badge from a breeder. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Suspend Breeder",
+              "request": {
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Violation of breeder policies\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/breeders/:id/suspend",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "breeders", ":id", "suspend"],
+                  "variable": [
+                    { "key": "id", "value": "BREEDER_ID_HERE", "description": "Breeder ID" }
+                  ]
+                },
+                "description": "Suspend a breeder's account. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Content Moderation",
+          "item": [
+            {
+              "name": "Admin Delete Post",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/posts/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "posts", ":id"],
+                  "variable": [
+                    { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+                  ]
+                },
+                "description": "Admin force-delete a post. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Hide Post",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/posts/:id/hide",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "posts", ":id", "hide"],
+                  "variable": [
+                    { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+                  ]
+                },
+                "description": "Hide a post from public view. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Restore Post",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/posts/:id/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "posts", ":id", "restore"],
+                  "variable": [
+                    { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+                  ]
+                },
+                "description": "Restore a hidden post. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Pin Post",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/posts/:id/pin",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "posts", ":id", "pin"],
+                  "variable": [
+                    { "key": "id", "value": "POST_ID_HERE", "description": "Post ID" }
+                  ]
+                },
+                "description": "Pin a post to the top of the feed. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Delete Short",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/shorts/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "shorts", ":id"],
+                  "variable": [
+                    { "key": "id", "value": "SHORT_ID_HERE", "description": "Short ID" }
+                  ]
+                },
+                "description": "Admin force-delete a short video. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Hide Short",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/shorts/:id/hide",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "shorts", ":id", "hide"],
+                  "variable": [
+                    { "key": "id", "value": "SHORT_ID_HERE", "description": "Short ID" }
+                  ]
+                },
+                "description": "Hide a short from public view. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Admin Restore Short",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/shorts/:id/restore",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "shorts", ":id", "restore"],
+                  "variable": [
+                    { "key": "id", "value": "SHORT_ID_HERE", "description": "Short ID" }
+                  ]
+                },
+                "description": "Restore a hidden short. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Reports",
+          "item": [
+            {
+              "name": "List All Reports",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/reports?page=1&limit=20&status=pending",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "reports"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "status", "value": "pending", "description": "Filter: pending, resolved, dismissed" }
+                  ]
+                },
+                "description": "List all user reports. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Resolve Report",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/reports/:id/resolve",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "reports", ":id", "resolve"],
+                  "variable": [
+                    { "key": "id", "value": "REPORT_ID_HERE", "description": "Report ID" }
+                  ]
+                },
+                "description": "Mark a report as resolved. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Dismiss Report",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/reports/:id/dismiss",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "reports", ":id", "dismiss"],
+                  "variable": [
+                    { "key": "id", "value": "REPORT_ID_HERE", "description": "Report ID" }
+                  ]
+                },
+                "description": "Dismiss a report as invalid. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Advertisements",
+          "item": [
+            {
+              "name": "List Advertisements",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/advertisements",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "advertisements"]
+                },
+                "description": "List all advertisements. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Advertisement",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Summer Sale Ad", "type": "text" },
+                    { "key": "link", "value": "https://example.com/sale", "type": "text" },
+                    { "key": "image", "type": "file", "src": "", "description": "Advertisement image" }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/advertisements",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "advertisements"]
+                },
+                "description": "Create a new advertisement. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Update Advertisement",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Updated Ad Title", "type": "text" },
+                    { "key": "image", "type": "file", "src": "", "description": "Updated ad image (optional)" }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/advertisements/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "advertisements", ":id"],
+                  "variable": [
+                    { "key": "id", "value": "AD_ID_HERE", "description": "Advertisement ID" }
+                  ]
+                },
+                "description": "Update an advertisement. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Advertisement",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/advertisements/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "advertisements", ":id"],
+                  "variable": [
+                    { "key": "id", "value": "AD_ID_HERE", "description": "Advertisement ID" }
+                  ]
+                },
+                "description": "Delete an advertisement. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Banners",
+          "item": [
+            {
+              "name": "List Banners",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/banners",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "banners"]
+                },
+                "description": "List all banners. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Banner",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Homepage Banner", "type": "text" },
+                    { "key": "link", "value": "https://example.com", "type": "text" },
+                    { "key": "image", "type": "file", "src": "", "description": "Banner image" }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/banners",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "banners"]
+                },
+                "description": "Create a new banner. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Banner",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/banners/:id",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "banners", ":id"],
+                  "variable": [
+                    { "key": "id", "value": "BANNER_ID_HERE", "description": "Banner ID" }
+                  ]
+                },
+                "description": "Delete a banner. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Notifications",
+          "item": [
+            {
+              "name": "Send Global Notification",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"System Maintenance\",\n  \"message\": \"The platform will undergo scheduled maintenance on Saturday at 2 AM UTC.\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/notifications/global",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "notifications", "global"]
+                },
+                "description": "Broadcast a notification to all users. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Settings",
+          "item": [
+            {
+              "name": "Update App Settings",
+              "request": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "appName", "value": "Aqua Bits", "type": "text" },
+                    { "key": "logo", "type": "file", "src": "", "description": "App logo image" }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/admin/settings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "settings"]
+                },
+                "description": "Update application-level settings. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Security & Audit",
+          "item": [
+            {
+              "name": "List Activity Logs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/activity-logs?page=1&limit=50",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "activity-logs"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "50" }
+                  ]
+                },
+                "description": "Get platform activity / audit logs. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "Login History",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/login-history?page=1&limit=50",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "login-history"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "50" }
+                  ]
+                },
+                "description": "Get login history across all users. Role: SUPER_ADMIN."
+              },
+              "response": []
+            },
+            {
+              "name": "List Device Sessions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/admin/device-sessions/:userId",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["admin", "device-sessions", ":userId"],
+                  "variable": [
+                    { "key": "userId", "value": "USER_ID_HERE", "description": "User ID to view sessions for" }
+                  ]
+                },
+                "description": "List all active device sessions for a specific user. Role: SUPER_ADMIN."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
